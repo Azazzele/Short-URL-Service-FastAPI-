@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сокращатель ссылок</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { content: [] }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+        <div class="flex items-center justify-center gap-3 mb-8">
+            <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white text-2xl font-bold">🔗</div>
+            <h1 class="text-3xl font-bold text-slate-800">Сокращатель</h1>
+        </div>
+        
+        <form id="shortenForm" class="space-y-6">
+            <div>
+                <label class="block text-sm font-medium text-slate-600 mb-2">Ваша длинная ссылка</label>
+                <input type="url" id="longUrl" required 
+                       placeholder="https://example.com/very/long/url" 
+                       class="w-full px-5 py-3.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-base">
+            </div>
+            
+            <button type="submit" 
+                    class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-3.5 rounded-xl transition-all text-base shadow-sm">
+                Сократить ссылку
+            </button>
+        </form>
+
+        <div id="result" class="hidden mt-8 p-5 bg-emerald-50 border border-emerald-100 rounded-2xl">
+            <p class="text-sm text-emerald-700 font-medium mb-2 flex items-center gap-2">
+                <span class="text-lg">✅</span>
+                Готово! Ваша короткая ссылка:
+            </p>
+            <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-emerald-100">
+                <a id="shortLink" href="#" target="_blank" 
+                   class="text-blue-600 font-mono break-all hover:text-blue-700 flex-1"></a>
+                <button onclick="copyLink()" 
+                        class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 text-sm font-medium transition-colors">
+                    Копировать
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('shortenForm');
+        const resultDiv = document.getElementById('result');
+        const shortLink = document.getElementById('shortLink');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const urlInput = document.getElementById('longUrl').value;
+
+            try {
+                const response = await fetch('/shorten', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: urlInput })
+                });
+
+                if (!response.ok) throw new Error();
+
+                const data = await response.json();
+                shortLink.href = data.short_url;
+                shortLink.textContent = data.short_url;
+                resultDiv.classList.remove('hidden');
+            } catch (err) {
+                alert('Ошибка при сокращении ссылки. Проверьте адрес.');
+            }
+        });
+
+        function copyLink() {
+            const url = shortLink.textContent;
+            navigator.clipboard.writeText(url).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Скопировано!';
+                setTimeout(() => btn.textContent = originalText, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
