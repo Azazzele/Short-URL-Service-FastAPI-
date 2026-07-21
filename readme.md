@@ -12,3 +12,24 @@
 <p align="center">
   <img src="./assets/2026-07-20-1841.png" alt="Алгоритм работы сервиса" width="600">
 </p>
+
+## Установка 
+### 1. Клонирование репозитория
+Склонируйте проект с GitHub на свой локальный компьютер:
+```bash
+git clone https://github.com/Azazzele/Short-URL-Service-FastAPI-.git
+cd Short-URL-Service-FastAPI-
+```
+
+### 2. Установка зависимостей
+Установите необходимые пакеты (FastAPI, Uvicorn, Pydantic) одной командой:
+```bash
+pip install fastapi uvicorn pydantic
+```
+
+### 3. Запуск веб-сервиса
+Запустите приложение напрямую через интерпретатор Python:
+```bash
+python main.py
+```
+После запуска сервис будет доступен в браузере по адресу: **`http://127.0.0.1:8000`**
